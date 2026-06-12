@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>星際因倍數大冒險 | H.C.F. & L.C.M. Space Adventure</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font for child-friendly look -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Quicksand:wght@500;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Fredoka', 'Quicksand', 'Noto Sans TC', sans-serif;
+      background: radial-gradient(circle at bottom, #1e1b4b 0%, #0f172a 100%);
+    }
+    
+    /* Twinkling stars effect */
+    .star-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle var(--duration, 3s) infinite ease-in-out;
+      opacity: 0.3;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* Comic animations */
+    .pop-in {
+      animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    .shake {
+      animation: shake 0.5s ease-in-out;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    
+    .btn-bounce:active {
+      transform: scale(0.95);
+    }
+
+    /* Glowing neon styling for cosmic cards */
+    .cosmic-card {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(12px);
+      border: 2px solid rgba(129, 140, 248, 0.3);
+      box-shadow: 0 10px 30px -10px rgba(99, 102, 241, 0.4);
+    }
+    
+    .neon-glow-indigo {
+      box-shadow: 0 0 15px rgba(99, 102, 241, 0.6);
+    }
+    .neon-glow-yellow {
+      box-shadow: 0 0 15px rgba(245, 158, 11, 0.8);
+    }
+    .neon-glow-green {
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.8);
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-100 flex flex-col justify-between overflow-x-hidden relative">
+
+  <!-- Twinkling Starry Sky Overlay -->
+  <div class="star-bg" id="star-field"></div>
+
+  <!-- Confetti Canvas overlay for celebrations -->
+  <canvas id="confetti-canvas" class="fixed top-0 left-0 w-full h-full pointer-events-none z-50 hidden"></canvas>
+
+  <!-- Header -->
+  <header class="bg-slate-900/80 backdrop-blur-md border-b border-indigo-500/20 sticky top-0 z-40 py-3 px-4 shadow-lg">
+    <div class="max-w-4xl mx-auto flex justify-between items-center">
+      <div class="flex items-center space-x-2">
+        <span class="text-3xl animate-bounce">🚀</span>
+        <div>
+          <h1 class="text-lg md:text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-indigo-300 to-pink-400 tracking-wide">星際因倍數大冒險</h1>
+          <p class="text-xs text-indigo-300 font-bold">Space H.C.F. & L.C.M. Quest</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-2">
+        <button id="nav-mistake-btn" class="bg-rose-500 hover:bg-rose-600 text-white text-xs md:text-sm px-3 py-1.5 rounded-full font-black transition btn-bounce flex items-center space-x-1 neon-glow-indigo">
+          <span>📓 錯題簿</span>
+          <span id="mistake-count-badge" class="bg-white text-rose-600 rounded-full px-1.5 py-0.2 text-[10px] font-black">0</span>
+        </button>
+        <button id="nav-home-btn" class="hidden text-xs md:text-sm bg-indigo-900 hover:bg-indigo-800 text-indigo-100 px-3 py-1.5 rounded-full font-bold transition btn-bounce">
+          🏠 主頁
+        </button>
+        <span id="sound-toggle" class="cursor-pointer text-2xl p-1 bg-slate-800 hover:bg-slate-700 rounded-full transition btn-bounce" title="切換音效">
+          🔊
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-grow max-w-3xl w-full mx-auto p-4 flex flex-col justify-center relative z-10">
+
+    <!-- Screen 1: Welcome & Setup Menu -->
+    <div id="screen-welcome" class="pop-in cosmic-card rounded-3xl p-6 md:p-8 text-center space-y-6">
+      <div class="space-y-2 relative">
+        <!-- Floating Astronaut Emojis -->
+        <span class="absolute -top-10 -left-4 text-4xl animate-bounce" style="animation-duration: 4s;">🪐</span>
+        <span class="absolute -top-6 -right-4 text-4xl animate-bounce" style="animation-duration: 5s;">🛸</span>
+        
+        <div class="inline-flex p-4 bg-indigo-500/10 rounded-full ring-2 ring-indigo-400/30">
+          <span class="text-5xl">👑</span>
+        </div>
+        <h2 class="text-2xl md:text-3.5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-pink-400">因倍數星空挑戰賽</h2>
+        <p class="text-indigo-200 text-sm md:text-base font-medium">太空探險家，請設定好你的數學導航星圖！</p>
+      </div>
+
+      <!-- Settings Card -->
+      <div class="bg-indigo-950/40 p-5 rounded-2xl border border-indigo-500/20 text-left space-y-4">
+        <!-- Mode selection -->
+        <div>
+          <label class="block text-sm font-black text-indigo-300 mb-2">🪐 選擇挑戰範疇：</label>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <button id="mode-hcf" class="mode-select-btn border-2 border-indigo-500/30 bg-slate-900/60 hover:border-indigo-400 p-3 rounded-xl text-center font-bold transition flex flex-col items-center justify-center space-y-1 btn-bounce" data-mode="HCF">
+              <span class="text-2xl">🎯</span>
+              <span class="text-indigo-200 font-black">最大公因數 (H.C.F.)</span>
+              <span class="text-xs text-indigo-300/70 font-medium">尋找最大的共同因數</span>
+            </button>
+            <button id="mode-lcm" class="mode-select-btn border-2 border-indigo-500/30 bg-slate-900/60 hover:border-indigo-400 p-3 rounded-xl text-center font-bold transition flex flex-col items-center justify-center space-y-1 btn-bounce" data-mode="LCM">
+              <span class="text-2xl">🔢</span>
+              <span class="text-indigo-200 font-black">最小公倍數 (L.C.M.)</span>
+              <span class="text-xs text-indigo-300/70 font-medium">尋找最小的共同倍數</span>
+            </button>
+            <button id="mode-mixed" class="mode-select-btn border-2 border-yellow-400 bg-yellow-400 text-slate-950 p-3 rounded-xl text-center font-black transition flex flex-col items-center justify-center space-y-1 btn-bounce neon-glow-yellow" data-mode="MIXED">
+              <span class="text-2xl">🏆</span>
+              <span class="font-black text-slate-950">綜合大挑戰 (混合)</span>
+              <span class="text-xs text-slate-900 font-bold">H.C.F. 與 L.C.M. 隨機</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Difficulty selection -->
+        <div>
+          <label class="block text-sm font-black text-indigo-300 mb-2">⚡ 探索引擎難度 (難易度)：</label>
+          <div class="grid grid-cols-3 gap-3">
+            <button class="diff-btn border-2 border-emerald-500/30 bg-slate-900/60 hover:border-emerald-400 text-slate-200 p-2.5 rounded-xl text-center font-black transition btn-bounce" data-diff="easy">
+              🟢 初級太空 <span class="block text-[10px] text-emerald-400 font-normal">數字 1 - 20</span>
+            </button>
+            <button class="diff-btn border-2 border-amber-500/30 bg-slate-900/60 hover:border-amber-400 text-slate-200 p-2.5 rounded-xl text-center font-black transition btn-bounce" data-diff="medium">
+              🟡 中級太空 <span class="block text-[10px] text-amber-400 font-normal">數字 1 - 50</span>
+            </button>
+            <button class="diff-btn border-2 border-rose-500/30 bg-slate-900/60 hover:border-rose-400 text-slate-200 p-2.5 rounded-xl text-center font-black transition btn-bounce" data-diff="hard">
+              🔴 進階星系 <span class="block text-[10px] text-rose-400 font-normal">數字 1 - 100</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Options: Timer & Count -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+          <div class="flex items-center justify-between bg-slate-900/80 p-3 rounded-xl border border-indigo-500/20">
+            <div class="flex flex-col">
+              <span class="text-sm font-black text-indigo-200">⏱️ 開啟重力倒計時</span>
+              <span class="text-xs text-indigo-400 font-medium">每題限時 15 秒，極速推進！</span>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="timer-toggle" class="sr-only peer" checked>
+              <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-500"></div>
+            </label>
+          </div>
+
+          <div class="flex items-center justify-between bg-slate-900/80 p-3 rounded-xl border border-indigo-500/20">
+            <span class="text-sm font-black text-indigo-200">📋 太空任務長度：</span>
+            <select id="question-count-select" class="bg-indigo-950 border border-indigo-500/30 text-indigo-100 text-sm font-black rounded-lg focus:ring-indigo-500 focus:border-indigo-500 p-2">
+              <option value="5">5 題任務</option>
+              <option value="10" selected>10 題任務</option>
+              <option value="15">15 題任務</option>
+              <option value="20">20 題任務</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <button id="start-game-btn" class="w-full bg-gradient-to-r from-yellow-400 via-pink-500 to-indigo-500 hover:from-yellow-300 hover:to-indigo-600 text-slate-950 font-black text-xl py-4 rounded-2xl shadow-lg hover:shadow-indigo-500/30 transition duration-300 transform hover:-translate-y-0.5 active:translate-y-0 btn-bounce neon-glow-yellow">
+        🚀 發射前進！星空大冒險
+      </button>
+
+      <div class="text-xs text-indigo-300/80 font-bold">
+        提示：若推進失敗會自動收入「📓 錯題簿」，隨時可重新嘗試消除！
+      </div>
+    </div>
+
+    <!-- Screen 2: Playing Game -->
+    <div id="screen-game" class="hidden space-y-4">
+      <!-- Status Bar -->
+      <div class="bg-slate-900/80 backdrop-blur-md rounded-2xl p-4 shadow-md border border-indigo-500/20 flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+          <div class="bg-indigo-950 text-indigo-300 border border-indigo-500/20 font-black px-3 py-1.5 rounded-lg text-sm">
+            導航星：<span id="current-q">1</span> / <span id="total-q">10</span>
+          </div>
+          <div class="bg-amber-950/60 text-amber-300 border border-amber-500/20 font-black px-3 py-1.5 rounded-lg text-sm flex items-center space-x-1">
+            <span>🔥 連擊:</span>
+            <span id="combo-count">0</span>
+          </div>
+        </div>
+        <div class="flex items-center space-x-3">
+          <div class="text-right">
+            <span class="text-xs text-indigo-400 font-bold block">宇宙積分</span>
+            <span id="game-score" class="text-xl font-black text-yellow-300">0</span>
+          </div>
+          <div id="timer-box" class="w-10 h-10 rounded-full border-4 border-emerald-400 flex items-center justify-center font-bold text-xs text-emerald-300 transition duration-200">
+            15
+          </div>
+        </div>
+      </div>
+
+      <!-- Feedback Toast Pop-up inside the game board -->
+      <div id="feedback-banner" class="hidden w-full text-center py-3 rounded-2xl font-black text-lg md:text-xl transition duration-300 pop-in shadow-xl">
+        <!-- Dinamically injected correct/incorrect words -->
+      </div>
+
+      <!-- Question Box Card -->
+      <div id="question-card" class="pop-in cosmic-card rounded-3xl p-6 md:p-8 shadow-xl relative overflow-hidden">
+        <!-- Progress Bar inside Question Card -->
+        <div class="absolute top-0 left-0 w-full h-1.5 bg-slate-800">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-yellow-400 to-pink-500 transition-all duration-300" style="width: 10%"></div>
+        </div>
+
+        <div class="text-center space-y-6">
+          <div class="inline-block px-4 py-1 bg-indigo-950 border border-indigo-500/30 text-indigo-300 font-black rounded-full text-xs" id="q-concept-badge">
+            最小公倍數 (L.C.M.) 探索
+          </div>
+
+          <!-- Question Title with big numbers -->
+          <div class="space-y-2">
+            <p id="question-instruction" class="text-lg md:text-xl font-bold text-indigo-200">請找出以下太空星體的公倍數：</p>
+            <div class="flex justify-center items-center space-x-4 my-4">
+              <span id="num-1" class="text-4xl md:text-6xl font-black text-yellow-300 bg-indigo-950/80 border border-yellow-500/30 px-5 py-3 rounded-2xl shadow-sm">12</span>
+              <span class="text-2xl font-black text-indigo-400">和</span>
+              <span id="num-2" class="text-4xl md:text-6xl font-black text-pink-400 bg-indigo-950/80 border border-pink-500/30 px-5 py-3 rounded-2xl shadow-sm">18</span>
+            </div>
+          </div>
+
+          <!-- Options Grid -->
+          <div class="grid grid-cols-2 gap-4 pt-4">
+            <button class="option-btn bg-slate-900/60 hover:bg-indigo-950 border-2 border-indigo-500/30 hover:border-indigo-400 text-indigo-100 p-4 rounded-2xl text-xl font-black transition duration-200 text-center btn-bounce shadow-sm hover:shadow-md" data-index="0">
+              36
+            </button>
+            <button class="option-btn bg-slate-900/60 hover:bg-indigo-950 border-2 border-indigo-500/30 hover:border-indigo-400 text-indigo-100 p-4 rounded-2xl text-xl font-black transition duration-200 text-center btn-bounce shadow-sm hover:shadow-md" data-index="1">
+              6
+            </button>
+            <button class="option-btn bg-slate-900/60 hover:bg-indigo-950 border-2 border-indigo-500/30 hover:border-indigo-400 text-indigo-100 p-4 rounded-2xl text-xl font-black transition duration-200 text-center btn-bounce shadow-sm hover:shadow-md" data-index="2">
+              72
+            </button>
+            <button class="option-btn bg-slate-900/60 hover:bg-indigo-950 border-2 border-indigo-500/30 hover:border-indigo-400 text-indigo-100 p-4 rounded-2xl text-xl font-black transition duration-200 text-center btn-bounce shadow-sm hover:shadow-md" data-index="3">
+              18
+            </button>
+          </div>
+
+          <!-- Actions: Hint & Next -->
+          <div class="flex space-x-3 pt-2">
+            <button id="hint-trigger-btn" class="flex-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-3 rounded-xl transition duration-150 btn-bounce flex items-center justify-center space-x-1 neon-glow-yellow">
+              <span>💡</span>
+              <span>解碼恆星提示（星圖對照）</span>
+            </button>
+            <button id="next-q-btn" class="hidden flex-1 bg-indigo-500 hover:bg-indigo-600 text-white font-black py-3 rounded-xl transition duration-150 btn-bounce shadow-md">
+              前進下一星系 ➡️
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Helper Canvas / Sandpaper Sheet for Steps -->
+      <div id="visual-helper-box" class="hidden pop-in bg-slate-900/90 rounded-2xl p-5 border border-amber-500/30 shadow-inner space-y-4">
+        <h4 class="font-black text-amber-300 text-base flex items-center space-x-1">
+          <span>📝 宇宙星圖算草紙：</span>
+          <span id="helper-title" class="text-sm bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full font-bold">L.C.M. 求解步驟</span>
+        </h4>
+        
+        <!-- Step 1 display -->
+        <div class="space-y-2">
+          <p class="text-sm font-bold text-indigo-200 flex items-center space-x-1">
+            <span class="bg-indigo-900 text-indigo-300 border border-indigo-500/30 w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">1</span>
+            <span>列出星體 <span class="font-black text-yellow-300" id="helper-num1-label">12</span> 的部分<span id="helper-type-label1">倍數</span>：</span>
+          </p>
+          <div id="helper-list-1" class="flex flex-wrap gap-1.5 p-2 bg-slate-950/60 rounded-xl border border-indigo-500/20 min-h-[40px] items-center">
+            <!-- Badges go here -->
+          </div>
+        </div>
+
+        <!-- Step 2 display -->
+        <div class="space-y-2">
+          <p class="text-sm font-bold text-indigo-200 flex items-center space-x-1">
+            <span class="bg-pink-950 text-pink-300 border border-pink-500/30 w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">2</span>
+            <span>列出星體 <span class="font-black text-pink-400" id="helper-num2-label">18</span> 的部分<span id="helper-type-label2">倍數</span>：</span>
+          </p>
+          <div id="helper-list-2" class="flex flex-wrap gap-1.5 p-2 bg-slate-950/60 rounded-xl border border-pink-500/20 min-h-[40px] items-center">
+            <!-- Badges go here -->
+          </div>
+        </div>
+
+        <!-- Step 3 result display -->
+        <div class="p-3 bg-slate-950 rounded-xl border border-amber-400/30 flex items-center justify-between text-sm">
+          <div>
+            <p class="font-bold text-indigo-300" id="helper-result-desc">
+              找出重合重疊的「公倍數」星軌：
+            </p>
+            <div id="helper-common-list" class="flex flex-wrap gap-1.5 mt-1">
+              <!-- Highlighted commons -->
+            </div>
+          </div>
+          <div class="text-right border-l pl-4 border-indigo-500/20">
+            <span class="text-xs text-indigo-400 font-bold block" id="helper-final-concept-name">最小公倍數是</span>
+            <span id="helper-final-answer" class="text-2xl font-black text-yellow-300">36</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 3: Score Result summary -->
+    <div id="screen-result" class="hidden pop-in cosmic-card rounded-3xl p-6 md:p-8 text-center space-y-6">
+      <div class="space-y-2">
+        <span class="text-5xl" id="star-rank-icon">⭐⭐⭐</span>
+        <h2 class="text-3xl font-black text-yellow-300" id="result-headline">太棒了！冒險王！</h2>
+        <p class="text-indigo-200 text-sm font-medium">你順利征服了這一次的星際因倍數大作戰！</p>
+      </div>
+
+      <!-- Scoreboard Statistics -->
+      <div class="grid grid-cols-3 gap-3 bg-indigo-950/40 p-4 rounded-2xl border border-indigo-500/20">
+        <div class="p-2 bg-slate-900/60 rounded-xl shadow-sm">
+          <span class="text-xs text-indigo-400 font-bold block">總星際積分</span>
+          <span id="res-score" class="text-2xl font-black text-yellow-300">1200</span>
+        </div>
+        <div class="p-2 bg-slate-900/60 rounded-xl shadow-sm">
+          <span class="text-xs text-indigo-400 font-bold block">任務精準度</span>
+          <span id="res-accuracy" class="text-2xl font-black text-emerald-400">90%</span>
+        </div>
+        <div class="p-2 bg-slate-900/60 rounded-xl shadow-sm">
+          <span class="text-xs text-indigo-400 font-bold block">成功探測數</span>
+          <span id="res-correct-count" class="text-2xl font-black text-pink-400">9 / 10</span>
+        </div>
+      </div>
+
+      <!-- Playback review -->
+      <div class="text-left space-y-3">
+        <h4 class="font-black text-indigo-300 text-sm">📝 本次探索任務複盤：</h4>
+        <div id="res-review-container" class="max-h-60 overflow-y-auto space-y-2 pr-1 border border-indigo-500/20 rounded-xl p-2 bg-slate-950/40">
+          <!-- Dynamic review cards -->
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <button id="replay-btn" class="bg-indigo-500 hover:bg-indigo-600 text-white font-black text-lg py-3 rounded-xl transition duration-150 btn-bounce shadow-md">
+          🔄 重新啟航發射！
+        </button>
+        <button id="go-home-btn" class="bg-slate-800 hover:bg-slate-700 text-slate-100 font-black text-lg py-3 rounded-xl transition duration-150 btn-bounce border border-indigo-500/20">
+          🏠 返回控制台
+        </button>
+      </div>
+    </div>
+
+    <!-- Screen 4: Mistake Book Tab -->
+    <div id="screen-mistakes" class="hidden pop-in cosmic-card rounded-3xl p-6 md:p-8 space-y-6">
+      <div class="flex justify-between items-center border-b border-indigo-500/20 pb-4">
+        <div class="flex items-center space-x-2">
+          <span class="text-3xl">📓</span>
+          <div>
+            <h2 class="text-2xl font-black text-yellow-300">星際錯題本</h2>
+            <p class="text-xs text-indigo-300">把錯題化成超新星，重答答對即可消除它！</p>
+          </div>
+        </div>
+        <button id="clear-mistakes-btn" class="bg-slate-800 hover:bg-rose-950 border border-rose-500/20 hover:border-rose-500 text-rose-300 font-bold text-xs py-1.5 px-3 rounded-xl transition btn-bounce">
+          🧹 清空錯題簿
+        </button>
+      </div>
+
+      <!-- Empty State -->
+      <div id="mistakes-empty-state" class="text-center py-12 space-y-3 hidden">
+        <span class="text-6xl block animate-bounce">🪐</span>
+        <h3 class="text-xl font-bold text-indigo-200">太驚人了！太空中沒有任何未消滅的錯題！</h3>
+        <p class="text-sm text-indigo-400">趕快去玩遊戲，建立屬於你的太空導引！</p>
+      </div>
+
+      <!-- List of wrong questions -->
+      <div id="mistakes-list" class="space-y-4 max-h-[400px] overflow-y-auto pr-2">
+        <!-- Dynmamically injected mistake question blocks -->
+      </div>
+
+      <div class="pt-2">
+        <button id="close-mistakes-btn" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-black text-lg py-3 rounded-xl transition duration-150 btn-bounce border border-indigo-500/20">
+          🔙 返回上一頁
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-950/80 border-t border-indigo-500/20 text-center py-4 px-4 text-xs text-indigo-300 font-semibold relative z-10">
+    <div class="max-w-4xl mx-auto space-y-1">
+      <p>🛰️ 專為小學三年級與四年級「公倍數與公因數」最新校本核心課程開發</p>
+      <p>© 2026 星際因倍數大冒險 | 數理空間魔法網絡有限公司</p>
+    </div>
+  </footer>
+
+  <!-- Web Audio Synthesizer sound generator & Game Logic -->
+  <script>
+    // Starry background generation
+    function createStars() {
+      const field = document.getElementById('star-field');
+      const starCount = 60;
+      for (let i = 0; i < starCount; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = `${Math.random() * 100}%`;
+        const size = Math.random() * 3 + 1;
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        star.style.setProperty('--duration', `${Math.random() * 4 + 2}s`);
+        field.appendChild(star);
+      }
+    }
+    createStars();
+
+    // Sound FX Module using Web Audio API
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+
+      init() {
+        if (!this.ctx) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+      },
+
+      playCorrect() {
+        if (!this.enabled) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now); // C5
+        osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+        osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+        osc.frequency.setValueAtTime(1046.50, now + 0.3); // C6
+
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+
+        osc.start(now);
+        osc.stop(now + 0.5);
+      },
+
+      playWrong() {
+        if (!this.enabled) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now); // A3
+        osc.frequency.setValueAtTime(147, now + 0.15); // D3
+
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+
+        osc.start(now);
+        osc.stop(now + 0.4);
+      },
+
+      playTick() {
+        if (!this.enabled) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(800, now);
+
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+        osc.start(now);
+        osc.stop(now + 0.05);
+      },
+
+      playChime() {
+        if (!this.enabled) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, now); // D5
+        osc.frequency.setValueAtTime(880, now + 0.15); // A5
+
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+
+        osc.start(now);
+        osc.stop(now + 0.5);
+      }
+    };
+
+    // Confetti System
+    const Confetti = {
+      canvas: null,
+      ctx: null,
+      particles: [],
+      active: false,
+      animationFrame: null,
+
+      init() {
+        this.canvas = document.getElementById('confetti-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        window.addEventListener('resize', () => this.resize());
+        this.resize();
+      },
+
+      resize() {
+        if (this.canvas) {
+          this.canvas.width = window.innerWidth;
+          this.canvas.height = window.innerHeight;
+        }
+      },
+
+      start() {
+        this.init();
+        this.particles = [];
+        this.active = true;
+        this.canvas.classList.remove('hidden');
+
+        const colors = ['#f59e0b', '#ec4899', '#3b82f6', '#10b981', '#a855f7'];
+        for (let i = 0; i < 120; i++) {
+          this.particles.push({
+            x: Math.random() * this.canvas.width,
+            y: Math.random() * this.canvas.height - this.canvas.height,
+            size: Math.random() * 8 + 4,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            speedX: Math.random() * 4 - 2,
+            speedY: Math.random() * 5 + 3,
+            rot: Math.random() * 360,
+            rotSpeed: Math.random() * 4 - 2
+          });
+        }
+        this.loop();
+      },
+
+      stop() {
+        this.active = false;
+        if (this.canvas) {
+          this.canvas.classList.add('hidden');
+        }
+        cancelAnimationFrame(this.animationFrame);
+      },
+
+      loop() {
+        if (!this.active) return;
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+        let activeCount = 0;
+        this.particles.forEach(p => {
+          p.x += p.speedX;
+          p.y += p.speedY;
+          p.rot += p.rotSpeed;
+
+          if (p.y < this.canvas.height) {
+            activeCount++;
+          }
+
+          this.ctx.save();
+          this.ctx.translate(p.x, p.y);
+          this.ctx.rotate(p.rot * Math.PI / 180);
+          this.ctx.fillStyle = p.color;
+          this.ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          this.ctx.restore();
+        });
+
+        if (activeCount > 0 && this.active) {
+          this.animationFrame = requestAnimationFrame(() => this.loop());
+        } else {
+          this.stop();
+        }
+      }
+    };
+
+    // Persistent Mistake Book (LocalStorage based)
+    const MistakeBook = {
+      getKey() {
+        return 'SpaceGame_Mistakes_P34';
+      },
+
+      get() {
+        const data = localStorage.getItem(this.getKey());
+        return data ? JSON.parse(data) : [];
+      },
+
+      save(list) {
+        localStorage.setItem(this.getKey(), JSON.stringify(list));
+        this.updateBadge();
+      },
+
+      add(num1, num2, type) {
+        const list = this.get();
+        // Avoid duplicate mistakes
+        const exists = list.some(m => m.num1 === num1 && m.num2 === num2 && m.type === type);
+        if (!exists) {
+          list.push({ num1, num2, type, date: new Date().getTime() });
+          this.save(list);
+        }
+      },
+
+      remove(num1, num2, type) {
+        const list = this.get();
+        const filtered = list.filter(m => !(m.num1 === num1 && m.num2 === num2 && m.type === type));
+        this.save(filtered);
+      },
+
+      clear() {
+        this.save([]);
+      },
+
+      updateBadge() {
+        const list = this.get();
+        const badge = document.getElementById('mistake-count-badge');
+        if (badge) {
+          badge.textContent = list.length;
+          if (list.length > 0) {
+            badge.className = "bg-rose-100 text-rose-600 rounded-full px-1.5 py-0.2 text-[10px] font-black animate-pulse";
+          } else {
+            badge.className = "bg-slate-700 text-slate-400 rounded-full px-1.5 py-0.2 text-[10px] font-black";
+          }
+        }
+      }
+    };
+
+    // Math Engine helper functions
+    const MathEngine = {
+      gcd(a, b) {
+        while (b) {
+          let t = b;
+          b = a % b;
+          a = t;
+        }
+        return a;
+      },
+
+      lcm(a, b) {
+        return (a * b) / this.gcd(a, b);
+      },
+
+      getFactors(n) {
+        let factors = [];
+        for (let i = 1; i <= n; i++) {
+          if (n % i === 0) {
+            factors.push(i);
+          }
+        }
+        return factors;
+      },
+
+      getMultiples(num, count = 8) {
+        let multiples = [];
+        for (let i = 1; i <= count; i++) {
+          multiples.push(num * i);
+        }
+        return multiples;
+      },
+
+      easyPairs: [
+        [4, 6], [6, 8], [6, 9], [8, 12], [10, 15], [4, 8], [6, 12], [9, 12], [8, 10], [12, 15]
+      ],
+      mediumPairs: [
+        [12, 18], [16, 24], [18, 27], [20, 30], [14, 21], [24, 32], [15, 25], [18, 30], [24, 36], [28, 42]
+      ],
+      hardPairs: [
+        [36, 48], [40, 60], [45, 60], [48, 72], [54, 72], [42, 56], [30, 75], [64, 96], [56, 84], [60, 90]
+      ],
+
+      generatePair(diff) {
+        let list = this.easyPairs;
+        if (diff === 'medium') list = this.mediumPairs;
+        else if (diff === 'hard') list = this.hardPairs;
+
+        const pair = list[Math.floor(Math.random() * list.length)];
+        return [...pair];
+      },
+
+      generateQuestion(mode, diff) {
+        const pair = this.generatePair(diff);
+        const a = pair[0];
+        const b = pair[1];
+
+        let activeType = mode;
+        if (mode === 'MIXED') {
+          activeType = Math.random() < 0.5 ? 'HCF' : 'LCM';
+        }
+
+        let correctAnswer;
+        if (activeType === 'HCF') {
+          correctAnswer = this.gcd(a, b);
+        } else {
+          correctAnswer = this.lcm(a, b);
+        }
+
+        const optionsSet = new Set();
+        optionsSet.add(correctAnswer);
+
+        const potentialDistractors = [];
+        if (activeType === 'HCF') {
+          potentialDistractors.push(this.gcd(a, b) * 2); 
+          potentialDistractors.push(1); 
+          potentialDistractors.push(Math.min(a, b)); 
+          potentialDistractors.push(this.lcm(a, b)); 
+        } else {
+          potentialDistractors.push(a * b); 
+          potentialDistractors.push(this.lcm(a, b) * 2); 
+          potentialDistractors.push(this.gcd(a, b)); 
+          potentialDistractors.push(correctAnswer - a > 0 ? correctAnswer - a : correctAnswer + b);
+        }
+
+        for (let dist of potentialDistractors) {
+          if (optionsSet.size >= 4) break;
+          optionsSet.add(dist);
+        }
+
+        while (optionsSet.size < 4) {
+          const randOffset = Math.floor(Math.random() * 20) + 1;
+          optionsSet.add(correctAnswer + randOffset);
+        }
+
+        const options = Array.from(optionsSet);
+        options.sort(() => Math.random() - 0.5);
+
+        return {
+          num1: a,
+          num2: b,
+          type: activeType, 
+          answer: correctAnswer,
+          options: options
+        };
+      }
+    };
+
+    // Game State Controller
+    const Game = {
+      mode: 'MIXED', 
+      diff: 'easy',  
+      totalQuestions: 10,
+      currentQuestionIndex: 0,
+      score: 0,
+      combo: 0,
+      questions: [],
+      userAnswers: [], 
+      
+      timerEnabled: true,
+      timerSecsLeft: 15,
+      timerInterval: null,
+      answerSelected: false,
+
+      // For holding the screen back history (to return from Mistake book to wherever we were)
+      previousScreen: 'welcome',
+
+      init() {
+        this.bindEvents();
+        this.selectMode('MIXED');
+        this.selectDifficulty('easy');
+        MistakeBook.updateBadge();
+      },
+
+      bindEvents() {
+        // Mode Buttons
+        document.querySelectorAll('.mode-select-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const mode = btn.getAttribute('data-mode');
+            this.selectMode(mode);
+          });
+        });
+
+        // Difficulty Buttons
+        document.querySelectorAll('.diff-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const diff = btn.getAttribute('data-diff');
+            this.selectDifficulty(diff);
+          });
+        });
+
+        // Start Game Button
+        document.getElementById('start-game-btn').addEventListener('click', () => {
+          this.startGame();
+        });
+
+        // Sound Toggle
+        document.getElementById('sound-toggle').addEventListener('click', () => {
+          SoundFX.enabled = !SoundFX.enabled;
+          document.getElementById('sound-toggle').textContent = SoundFX.enabled ? '🔊' : '🔇';
+        });
+
+        // Option Buttons
+        document.querySelectorAll('.option-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            this.handleAnswerSelection(btn);
+          });
+        });
+
+        // Next Question Button
+        document.getElementById('next-q-btn').addEventListener('click', () => {
+          this.nextQuestion();
+        });
+
+        // Show Hint Button
+        document.getElementById('hint-trigger-btn').addEventListener('click', () => {
+          this.showHelper();
+        });
+
+        // Play Again & Home Buttons
+        document.getElementById('replay-btn').addEventListener('click', () => {
+          this.startGame();
+        });
+        document.getElementById('go-home-btn').addEventListener('click', () => {
+          this.showScreen('welcome');
+        });
+        document.getElementById('nav-home-btn').addEventListener('click', () => {
+          this.cleanupGame();
+          this.showScreen('welcome');
+        });
+
+        // Mistake Book Buttons
+        document.getElementById('nav-mistake-btn').addEventListener('click', () => {
+          this.openMistakeBook();
+        });
+        document.getElementById('close-mistakes-btn').addEventListener('click', () => {
+          this.showScreen(this.previousScreen);
+        });
+        document.getElementById('clear-mistakes-btn').addEventListener('click', () => {
+          if (confirm('太空司令部：確定要清空所有的星際錯題嗎？')) {
+            MistakeBook.clear();
+            this.renderMistakesList();
+          }
+        });
+      },
+
+      selectMode(mode) {
+        this.mode = mode;
+        document.querySelectorAll('.mode-select-btn').forEach(btn => {
+          const btnMode = btn.getAttribute('data-mode');
+          if (btnMode === mode) {
+            // Selected Mode button has vivid Neon Yellow background + Dark text
+            btn.className = "mode-select-btn border-2 border-yellow-400 bg-yellow-400 text-slate-950 p-3 rounded-xl text-center font-black transition flex flex-col items-center justify-center space-y-1 btn-bounce neon-glow-yellow";
+          } else {
+            // Unselected Mode has elegant subtle dark blue cosmic theme with white text
+            btn.className = "mode-select-btn border-2 border-indigo-500/20 bg-slate-900/60 hover:border-indigo-400 text-slate-100 p-3 rounded-xl text-center font-bold transition flex flex-col items-center justify-center space-y-1 btn-bounce";
+          }
+        });
+        SoundFX.playTick();
+      },
+
+      selectDifficulty(diff) {
+        this.diff = diff;
+        document.querySelectorAll('.diff-btn').forEach(btn => {
+          const btnDiff = btn.getAttribute('data-diff');
+          if (btnDiff === diff) {
+            if (diff === 'easy') btn.className = "diff-btn border-2 border-emerald-400 bg-emerald-500 text-slate-950 p-2.5 rounded-xl text-center font-black transition btn-bounce neon-glow-green";
+            if (diff === 'medium') btn.className = "diff-btn border-2 border-amber-400 bg-amber-500 text-slate-950 p-2.5 rounded-xl text-center font-black transition btn-bounce neon-glow-yellow";
+            if (diff === 'hard') btn.className = "diff-btn border-2 border-rose-400 bg-rose-500 text-slate-950 p-2.5 rounded-xl text-center font-black transition btn-bounce";
+          } else {
+            btn.className = "diff-btn border-2 border-indigo-500/20 bg-slate-900/60 hover:border-indigo-400 text-slate-100 p-2.5 rounded-xl text-center font-black transition btn-bounce";
+          }
+        });
+        SoundFX.playTick();
+      },
+
+      showScreen(screenId) {
+        // Record screen history if we are not navigating to mistakes itself
+        if (screenId !== 'mistakes') {
+          this.previousScreen = screenId;
+        }
+
+        document.getElementById('screen-welcome').classList.add('hidden');
+        document.getElementById('screen-game').classList.add('hidden');
+        document.getElementById('screen-result').classList.add('hidden');
+        document.getElementById('screen-mistakes').classList.add('hidden');
+        document.getElementById('nav-home-btn').classList.add('hidden');
+
+        document.getElementById('screen-' + screenId).classList.remove('hidden');
+
+        if (screenId === 'game') {
+          document.getElementById('nav-home-btn').classList.remove('hidden');
+        }
+      },
+
+      startGame() {
+        Confetti.stop();
+        this.totalQuestions = parseInt(document.getElementById('question-count-select').value);
+        this.timerEnabled = document.getElementById('timer-toggle').checked;
+        this.currentQuestionIndex = 0;
+        this.score = 0;
+        this.combo = 0;
+        this.userAnswers = [];
+        this.questions = [];
+
+        // Pre-generate questions to avoid duplicates
+        const seenPairs = new Set();
+        for (let i = 0; i < this.totalQuestions; i++) {
+          let q = MathEngine.generateQuestion(this.mode, this.diff);
+          let key = `${q.num1}-${q.num2}-${q.type}`;
+          
+          let attempts = 0;
+          while (seenPairs.has(key) && attempts < 15) {
+            q = MathEngine.generateQuestion(this.mode, this.diff);
+            key = `${q.num1}-${q.num2}-${q.type}`;
+            attempts++;
+          }
+          seenPairs.add(key);
+          this.questions.push(q);
+        }
+
+        this.showScreen('game');
+        this.loadQuestion();
+        SoundFX.playChime();
+      },
+
+      loadQuestion() {
+        this.answerSelected = false;
+        document.getElementById('visual-helper-box').classList.add('hidden');
+        document.getElementById('next-q-btn').classList.add('hidden');
+        document.getElementById('hint-trigger-btn').classList.remove('hidden');
+        
+        // Hide feedback banner
+        const fbBanner = document.getElementById('feedback-banner');
+        fbBanner.className = "hidden w-full text-center py-3 rounded-2xl font-black text-lg md:text-xl transition duration-300 pop-in shadow-xl";
+        fbBanner.innerHTML = "";
+
+        // Reset option button styles
+        document.querySelectorAll('.option-btn').forEach(btn => {
+          btn.className = "option-btn bg-slate-900/60 hover:bg-indigo-950 border-2 border-indigo-500/30 hover:border-indigo-400 text-slate-100 p-4 rounded-2xl text-xl font-black transition duration-200 text-center btn-bounce shadow-sm hover:shadow-md";
+          btn.disabled = false;
+        });
+
+        const q = this.questions[this.currentQuestionIndex];
+        const conceptBadge = document.getElementById('q-concept-badge');
+        const instruction = document.getElementById('question-instruction');
+        
+        if (q.type === 'HCF') {
+          conceptBadge.textContent = "🪐 最大公因數 (H.C.F.) 探索軌跡";
+          conceptBadge.className = "inline-block px-4 py-1 bg-amber-950 border border-amber-500/30 text-amber-300 font-black rounded-full text-xs";
+          instruction.textContent = "請找出以下星體軌道的「最大公因數」：";
+        } else {
+          conceptBadge.textContent = "🌌 最小公倍數 (L.C.M.) 探索軌跡";
+          conceptBadge.className = "inline-block px-4 py-1 bg-indigo-950 border border-indigo-500/30 text-indigo-300 font-black rounded-full text-xs";
+          instruction.textContent = "請找出以下星體軌道的「最小公倍數」：";
+        }
+
+        document.getElementById('num-1').textContent = q.num1;
+        document.getElementById('num-2').textContent = q.num2;
+
+        const optionBtns = document.querySelectorAll('.option-btn');
+        q.options.forEach((opt, idx) => {
+          optionBtns[idx].textContent = opt;
+          optionBtns[idx].setAttribute('data-val', opt);
+        });
+
+        document.getElementById('current-q').textContent = this.currentQuestionIndex + 1;
+        document.getElementById('total-q').textContent = this.totalQuestions;
+        document.getElementById('game-score').textContent = this.score;
+        document.getElementById('combo-count').textContent = this.combo;
+
+        const progressPct = ((this.currentQuestionIndex + 1) / this.totalQuestions) * 100;
+        document.getElementById('progress-bar').style.width = `${progressPct}%`;
+
+        if (this.timerEnabled) {
+          document.getElementById('timer-box').classList.remove('hidden');
+          this.startTimer();
+        } else {
+          document.getElementById('timer-box').classList.add('hidden');
+        }
+
+        const card = document.getElementById('question-card');
+        card.classList.remove('pop-in');
+        void card.offsetWidth; 
+        card.classList.add('pop-in');
+      },
+
+      startTimer() {
+        clearInterval(this.timerInterval);
+        this.timerSecsLeft = 15;
+        const timerBox = document.getElementById('timer-box');
+        timerBox.textContent = this.timerSecsLeft;
+        timerBox.className = "w-10 h-10 rounded-full border-4 border-emerald-400 flex items-center justify-center font-bold text-xs text-emerald-300 transition duration-200";
+
+        this.timerInterval = setInterval(() => {
+          this.timerSecsLeft--;
+          timerBox.textContent = this.timerSecsLeft;
+
+          if (this.timerSecsLeft <= 5) {
+            timerBox.className = "w-10 h-10 rounded-full border-4 border-rose-500 flex items-center justify-center font-black text-xs text-rose-400 animate-pulse";
+            SoundFX.playTick();
+          } else if (this.timerSecsLeft <= 10) {
+            timerBox.className = "w-10 h-10 rounded-full border-4 border-amber-500 flex items-center justify-center font-bold text-xs text-amber-400";
+          }
+
+          if (this.timerSecsLeft <= 0) {
+            clearInterval(this.timerInterval);
+            this.handleTimeout();
+          }
+        }, 1000);
+      },
+
+      showFeedbackBanner(isCorrect, customMessage = "") {
+        const banner = document.getElementById('feedback-banner');
+        banner.classList.remove('hidden');
+        
+        const encouragementCorrect = [
+          "🌌 太空探索成功！防護罩能量充沛！",
+          "🚀 助推器滿載前進！完美導航！",
+          "🛰️ 超能量解析！你是宇宙數理之王！",
+          "🪐 捕捉到完美的重力軌道！"
+        ];
+        
+        const encouragementIncorrect = [
+          "☄️ 撞擊到小行星！防護罩已受損！",
+          "📡 太空訊號丟失！需要星圖解析！",
+          "🌌 燃料艙推進受阻，請看星圖對照！"
+        ];
+
+        if (isCorrect) {
+          banner.className = "w-full text-center py-3.5 rounded-2xl font-black text-xl md:text-2xl transition duration-300 pop-in shadow-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 neon-glow-green";
+          const randomPhrase = encouragementCorrect[Math.floor(Math.random() * encouragementCorrect.length)];
+          banner.innerHTML = `🌟 🎉 答對了！ ${customMessage || randomPhrase}`;
+        } else {
+          banner.className = "w-full text-center py-3.5 rounded-2xl font-black text-base md:text-lg transition duration-300 pop-in shadow-lg bg-rose-500/20 text-rose-300 border border-rose-500/40";
+          const randomPhrase = encouragementIncorrect[Math.floor(Math.random() * encouragementIncorrect.length)];
+          banner.innerHTML = `❌ 答錯了！ ${customMessage || randomPhrase}`;
+        }
+      },
+
+      handleTimeout() {
+        if (this.answerSelected) return;
+        this.answerSelected = true;
+        SoundFX.playWrong();
+
+        const q = this.questions[this.currentQuestionIndex];
+        
+        // Add to Mistake Book
+        MistakeBook.add(q.num1, q.num2, q.type);
+
+        document.querySelectorAll('.option-btn').forEach(btn => {
+          btn.disabled = true;
+          const val = parseInt(btn.getAttribute('data-val'));
+          if (val === q.answer) {
+            btn.className = "option-btn bg-emerald-900/60 text-emerald-300 border-4 border-emerald-500 p-4 rounded-2xl text-xl font-black transition duration-200 text-center shadow-md";
+          } else {
+            btn.className = "option-btn bg-slate-950 text-slate-600 border-2 border-slate-900 p-4 rounded-2xl text-xl font-black transition duration-200 text-center";
+          }
+        });
+
+        this.combo = 0;
+        document.getElementById('combo-count').textContent = this.combo;
+
+        this.userAnswers.push({
+          num1: q.num1,
+          num2: q.num2,
+          type: q.type,
+          correctAnswer: q.answer,
+          userAnswer: null, 
+          isCorrect: false
+        });
+
+        this.showFeedbackBanner(false, "太空計時器超載！任務超時！");
+
+        document.getElementById('hint-trigger-btn').classList.add('hidden');
+        document.getElementById('next-q-btn').classList.remove('hidden');
+
+        this.showHelper();
+      },
+
+      handleAnswerSelection(selectedBtn) {
+        if (this.answerSelected) return;
+        this.answerSelected = true;
+        clearInterval(this.timerInterval);
+
+        const q = this.questions[this.currentQuestionIndex];
+        const selectedVal = parseInt(selectedBtn.getAttribute('data-val'));
+        const isCorrect = (selectedVal === q.answer);
+
+        this.userAnswers.push({
+          num1: q.num1,
+          num2: q.num2,
+          type: q.type,
+          correctAnswer: q.answer,
+          userAnswer: selectedVal,
+          isCorrect: isCorrect
+        });
+
+        if (isCorrect) {
+          SoundFX.playCorrect();
+          selectedBtn.className = "option-btn bg-emerald-500 text-slate-950 border-4 border-emerald-300 p-4 rounded-2xl text-xl font-black transition duration-200 text-center shadow-md neon-glow-green";
+          
+          this.combo++;
+          const comboBonus = Math.min((this.combo - 1) * 20, 200);
+          this.score += (100 + comboBonus);
+          
+          this.showFeedbackBanner(true);
+
+          selectedBtn.animate([
+            { transform: 'scale(1)' },
+            { transform: 'scale(1.08)' },
+            { transform: 'scale(1)' }
+          ], { duration: 300, easing: 'ease-out' });
+        } else {
+          SoundFX.playWrong();
+          selectedBtn.className = "option-btn bg-rose-500 text-slate-950 border-4 border-rose-300 p-4 rounded-2xl text-xl font-black transition duration-200 text-center shadow-md shake";
+          this.combo = 0;
+
+          // Add to Mistake Book
+          MistakeBook.add(q.num1, q.num2, q.type);
+
+          this.showFeedbackBanner(false);
+
+          document.getElementById('question-card').classList.add('shake');
+          setTimeout(() => {
+            document.getElementById('question-card').classList.remove('shake');
+          }, 500);
+        }
+
+        document.querySelectorAll('.option-btn').forEach(btn => {
+          btn.disabled = true;
+          const val = parseInt(btn.getAttribute('data-val'));
+          if (val === q.answer && val !== selectedVal) {
+            btn.className = "option-btn bg-emerald-950/60 text-emerald-300 border-4 border-emerald-500 p-4 rounded-2xl text-xl font-black transition duration-200 text-center shadow-sm";
+          } else if (val !== q.answer && val !== selectedVal) {
+            btn.className = "option-btn bg-slate-950 text-slate-600 border-2 border-slate-800 p-4 rounded-2xl text-xl font-black transition duration-200 text-center";
+          }
+        });
+
+        document.getElementById('combo-count').textContent = this.combo;
+        document.getElementById('game-score').textContent = this.score;
+
+        document.getElementById('hint-trigger-btn').classList.add('hidden');
+        document.getElementById('next-q-btn').classList.remove('hidden');
+
+        if (!isCorrect) {
+          this.showHelper();
+        }
+      },
+
+      showHelper() {
+        const q = this.questions[this.currentQuestionIndex];
+        const helperBox = document.getElementById('visual-helper-box');
+        
+        const hTitle = document.getElementById('helper-title');
+        const hLabel1 = document.getElementById('helper-num1-label');
+        const hLabel2 = document.getElementById('helper-num2-label');
+        const hType1 = document.getElementById('helper-type-label1');
+        const hType2 = document.getElementById('helper-type-label2');
+        const list1Container = document.getElementById('helper-list-1');
+        const list2Container = document.getElementById('helper-list-2');
+        const resultDesc = document.getElementById('helper-result-desc');
+        const commonList = document.getElementById('helper-common-list');
+        const finalConcept = document.getElementById('helper-final-concept-name');
+        const finalAns = document.getElementById('helper-final-answer');
+
+        list1Container.innerHTML = '';
+        list2Container.innerHTML = '';
+        commonList.innerHTML = '';
+
+        hLabel1.textContent = q.num1;
+        hLabel2.textContent = q.num2;
+
+        if (q.type === 'LCM') {
+          hTitle.textContent = "🪐 L.C.M. 導航解密 (公倍數)";
+          hTitle.className = "text-sm bg-indigo-500 text-slate-950 px-2.5 py-0.5 rounded-full font-black";
+          hType1.textContent = "倍數星體";
+          hType2.textContent = "倍數星體";
+          resultDesc.textContent = "捕捉星系軌道「重合的公倍數」：";
+          finalConcept.textContent = "最小公倍數 (L.C.M.) 軌跡為";
+
+          const mults1 = MathEngine.getMultiples(q.num1, 8);
+          const mults2 = MathEngine.getMultiples(q.num2, 8);
+          const lcmVal = q.answer;
+
+          const set2 = new Set(mults2);
+          const commons = mults1.filter(x => set2.has(x));
+
+          mults1.forEach(num => {
+            const span = document.createElement('span');
+            span.className = `text-xs px-2.5 py-1 rounded-full font-bold shadow-sm ${num === lcmVal ? 'bg-yellow-400 text-slate-950 border border-yellow-300 animate-bounce' : 'bg-slate-800 text-indigo-200'}`;
+            span.textContent = num;
+            list1Container.appendChild(span);
+          });
+
+          mults2.forEach(num => {
+            const span = document.createElement('span');
+            span.className = `text-xs px-2.5 py-1 rounded-full font-bold shadow-sm ${num === lcmVal ? 'bg-pink-500 text-white border border-pink-400 animate-bounce' : 'bg-slate-800 text-pink-200'}`;
+            span.textContent = num;
+            list2Container.appendChild(span);
+          });
+
+          if (commons.length > 0) {
+            commons.forEach(num => {
+              const span = document.createElement('span');
+              span.className = `text-xs px-2.5 py-1 rounded-full font-black shadow-sm ${num === lcmVal ? 'bg-amber-400 text-slate-950 border border-amber-300' : 'bg-slate-700 text-indigo-300'}`;
+              span.textContent = num;
+              commonList.appendChild(span);
+            });
+          } else {
+            const span = document.createElement('span');
+            span.className = 'text-xs text-indigo-400 italic';
+            span.textContent = `${lcmVal}...`;
+            commonList.appendChild(span);
+          }
+
+        } else {
+          hTitle.textContent = "🎯 H.C.F. 導航解密 (公因數)";
+          hTitle.className = "text-sm bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full font-black";
+          hType1.textContent = "因數星軌";
+          hType2.textContent = "因數星軌";
+          resultDesc.textContent = "捕捉星系軌道「相交的公因數」：";
+          finalConcept.textContent = "最大公因數 (H.C.F.) 軌跡為";
+
+          const facts1 = MathEngine.getFactors(q.num1);
+          const facts2 = MathEngine.getFactors(q.num2);
+          const hcfVal = q.answer;
+
+          const set2 = new Set(facts2);
+          const commons = facts1.filter(x => set2.has(x));
+
+          facts1.forEach(num => {
+            const span = document.createElement('span');
+            span.className = `text-xs px-2.5 py-1 rounded-full font-bold shadow-sm ${num === hcfVal ? 'bg-yellow-400 text-slate-950 border border-yellow-300 animate-bounce' : commons.includes(num) ? 'bg-indigo-950 text-indigo-200 border border-indigo-500/20' : 'bg-slate-800 text-slate-400'}`;
+            span.textContent = num;
+            list1Container.appendChild(span);
+          });
+
+          facts2.forEach(num => {
+            const span = document.createElement('span');
+            span.className = `text-xs px-2.5 py-1 rounded-full font-bold shadow-sm ${num === hcfVal ? 'bg-yellow-400 text-slate-950 border border-yellow-300 animate-bounce' : commons.includes(num) ? 'bg-pink-950 text-pink-200 border border-pink-500/20' : 'bg-slate-800 text-slate-400'}`;
+            span.textContent = num;
+            list2Container.appendChild(span);
+          });
+
+          commons.forEach(num => {
+            const span = document.createElement('span');
+            span.className = `text-xs px-2.5 py-1 rounded-full font-black shadow-sm ${num === hcfVal ? 'bg-amber-400 text-slate-950 border border-amber-300' : 'bg-slate-700 text-indigo-200'}`;
+            span.textContent = num;
+            commonList.appendChild(span);
+          });
+        }
+
+        finalAns.textContent = q.answer;
+        helperBox.classList.remove('hidden');
+        SoundFX.playTick();
+      },
+
+      nextQuestion() {
+        this.currentQuestionIndex++;
+        if (this.currentQuestionIndex < this.totalQuestions) {
+          this.loadQuestion();
+        } else {
+          this.finishGame();
+        }
+      },
+
+      finishGame() {
+        this.cleanupGame();
+        this.showScreen('result');
+
+        const correctCount = this.userAnswers.filter(ans => ans.isCorrect).length;
+        const accuracyPct = Math.round((correctCount / this.totalQuestions) * 100);
+
+        document.getElementById('res-score').textContent = this.score;
+        document.getElementById('res-accuracy').textContent = `${accuracyPct}%`;
+        document.getElementById('res-correct-count').textContent = `${correctCount} / ${this.totalQuestions}`;
+
+        const stars = document.getElementById('star-rank-icon');
+        const headline = document.getElementById('result-headline');
+        if (accuracyPct === 100) {
+          stars.textContent = "⭐⭐⭐";
+          headline.textContent = "太空傳奇！你征服了全宇宙！🏆";
+          Confetti.start();
+        } else if (accuracyPct >= 80) {
+          stars.textContent = "⭐⭐";
+          headline.textContent = "星系精英！導航極為精準！🪐";
+          Confetti.start();
+        } else if (accuracyPct >= 50) {
+          stars.textContent = "⭐";
+          headline.textContent = "順利安全著陸！繼續加油！🚀";
+        } else {
+          stars.textContent = "🌌";
+          headline.textContent = "迷失在星空中？快去錯題本修復！📡";
+        }
+
+        const reviewContainer = document.getElementById('res-review-container');
+        reviewContainer.innerHTML = '';
+
+        this.userAnswers.forEach((ans, idx) => {
+          const card = document.createElement('div');
+          card.className = "flex items-center justify-between p-3 bg-slate-900/80 rounded-xl border border-indigo-500/20 shadow-sm text-sm";
+          
+          const title = document.createElement('div');
+          title.className = "space-y-0.5";
+          const symbolBadge = ans.type === 'HCF' ? '🎯 H.C.F.' : '🔢 L.C.M.';
+          const symbolClass = ans.type === 'HCF' ? 'text-amber-400 font-black' : 'text-indigo-400 font-black';
+
+          title.innerHTML = `
+            <div class="flex items-center space-x-2">
+              <span class="text-[10px] bg-slate-800 text-indigo-300 px-1.5 py-0.5 rounded font-bold">第 ${idx + 1} 星軌</span>
+              <span class="${symbolClass} text-xs font-black">${symbolBadge}</span>
+            </div>
+            <p class="font-bold text-slate-200">
+              太空坐標：<span class="text-yellow-300">${ans.num1}</span> 與 <span class="text-pink-400">${ans.num2}</span>
+            </p>
+          `;
+
+          const answerText = document.createElement('div');
+          answerText.className = "text-right font-semibold";
+          
+          if (ans.isCorrect) {
+            answerText.innerHTML = `
+              <span class="text-xs text-emerald-400 font-bold block">🟢 探測成功</span>
+              <span class="text-xs font-black text-emerald-300">坐標：${ans.correctAnswer}</span>
+            `;
+          } else {
+            const showUserAns = ans.userAnswer === null ? '超時' : ans.userAnswer;
+            answerText.innerHTML = `
+              <span class="text-xs text-rose-400 font-bold block">🔴 偏離航道</span>
+              <span class="text-[10px] text-slate-400 block">你選: ${showUserAns}</span>
+              <span class="text-xs font-black text-emerald-300">正解: ${ans.correctAnswer}</span>
+            `;
+          }
+
+          card.appendChild(title);
+          card.appendChild(answerText);
+          reviewContainer.appendChild(card);
+        });
+
+        // Update Nav Count
+        MistakeBook.updateBadge();
+      },
+
+      cleanupGame() {
+        clearInterval(this.timerInterval);
+        Confetti.stop();
+      },
+
+      openMistakeBook() {
+        this.showScreen('mistakes');
+        this.renderMistakesList();
+      },
+
+      renderMistakesList() {
+        const mistakes = MistakeBook.get();
+        const container = document.getElementById('mistakes-list');
+        const emptyState = document.getElementById('mistakes-empty-state');
+
+        container.innerHTML = '';
+
+        if (mistakes.length === 0) {
+          emptyState.classList.remove('hidden');
+          return;
+        }
+        emptyState.classList.add('hidden');
+
+        mistakes.forEach((mistake, idx) => {
+          const qObj = {
+            num1: mistake.num1,
+            num2: mistake.num2,
+            type: mistake.type,
+            answer: mistake.type === 'HCF' ? MathEngine.gcd(mistake.num1, mistake.num2) : MathEngine.lcm(mistake.num1, mistake.num2)
+          };
+
+          const card = document.createElement('div');
+          card.className = "mistake-card bg-slate-900/90 border border-indigo-500/20 rounded-2xl p-4 space-y-4 shadow-md";
+
+          // Generate options for retry
+          const optionSet = new Set();
+          optionSet.add(qObj.answer);
+          const potentialDistractors = [];
+          if (qObj.type === 'HCF') {
+            potentialDistractors.push(MathEngine.gcd(qObj.num1, qObj.num2) * 2);
+            potentialDistractors.push(1);
+            potentialDistractors.push(Math.min(qObj.num1, qObj.num2));
+          } else {
+            potentialDistractors.push(qObj.num1 * qObj.num2);
+            potentialDistractors.push(qObj.answer * 2);
+            potentialDistractors.push(MathEngine.gcd(qObj.num1, qObj.num2));
+          }
+          for (let d of potentialDistractors) {
+            if (optionSet.size >= 4) break;
+            optionSet.add(d);
+          }
+          while (optionSet.size < 4) {
+            optionSet.add(qObj.answer + Math.floor(Math.random() * 20) + 1);
+          }
+          const options = Array.from(optionSet).sort(() => Math.random() - 0.5);
+
+          const badgeTitle = qObj.type === 'HCF' ? '🎯 H.C.F. 最大公因數' : '🔢 L.C.M. 最小公倍數';
+          const badgeClass = qObj.type === 'HCF' ? 'bg-amber-950 text-amber-300' : 'bg-indigo-950 text-indigo-300';
+
+          card.innerHTML = `
+            <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+              <span class="text-xs font-black ${badgeClass} px-2.5 py-0.5 rounded-full">${badgeTitle}</span>
+              <button class="remove-mistake-btn text-rose-400 hover:text-rose-300 font-bold text-xs" data-num1="${qObj.num1}" data-num2="${qObj.num2}" data-type="${qObj.type}">
+                ❌ 剔除
+              </button>
+            </div>
+            <div class="text-center py-2">
+              <p class="text-xs text-indigo-400">請找出這對數字的解答：</p>
+              <div class="flex justify-center items-center space-x-3 mt-1">
+                <span class="text-2xl font-black text-yellow-300 bg-slate-950 px-4 py-2 rounded-xl">${qObj.num1}</span>
+                <span class="text-sm text-slate-500">和</span>
+                <span class="text-2xl font-black text-pink-400 bg-slate-950 px-4 py-2 rounded-xl">${qObj.num2}</span>
+              </div>
+            </div>
+            <!-- Interactive options for instant retry -->
+            <div class="grid grid-cols-2 gap-2 mt-2">
+              ${options.map(opt => `
+                <button class="retry-option-btn bg-slate-950 hover:bg-indigo-950 border border-slate-800 text-slate-100 p-2.5 rounded-xl text-sm font-bold transition btn-bounce" data-val="${opt}" data-ans="${qObj.answer}" data-num1="${qObj.num1}" data-num2="${qObj.num2}" data-type="${qObj.type}">
+                  ${opt}
+                </button>
+              `).join('')}
+            </div>
+            <!-- Dynamic placeholder for local result status -->
+            <div class="retry-feedback-placeholder text-center text-xs font-bold hidden"></div>
+          `;
+
+          container.appendChild(card);
+        });
+
+        // Bind custom local event listeners inside mistakes list
+        container.querySelectorAll('.remove-mistake-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const num1 = parseInt(btn.getAttribute('data-num1'));
+            const num2 = parseInt(btn.getAttribute('data-num2'));
+            const type = btn.getAttribute('data-type');
+            MistakeBook.remove(num1, num2, type);
+            this.renderMistakesList();
+          });
+        });
+
+        container.querySelectorAll('.retry-option-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const chosen = parseInt(btn.getAttribute('data-val'));
+            const answer = parseInt(btn.getAttribute('data-ans'));
+            const num1 = parseInt(btn.getAttribute('data-num1'));
+            const num2 = parseInt(btn.getAttribute('data-num2'));
+            const type = btn.getAttribute('data-type');
+
+            const parentCard = btn.closest('.mistake-card');
+            const placeholder = parentCard.querySelector('.retry-feedback-placeholder');
+            const siblingButtons = parentCard.querySelectorAll('.retry-option-btn');
+
+            siblingButtons.forEach(b => b.disabled = true);
+
+            if (chosen === answer) {
+              SoundFX.playCorrect();
+              btn.className = "retry-option-btn bg-emerald-500 text-slate-950 border border-emerald-300 p-2.5 rounded-xl text-sm font-bold transition";
+              
+              placeholder.classList.remove('hidden');
+              placeholder.className = "retry-feedback-placeholder text-center text-xs font-black text-emerald-400 mt-2";
+              placeholder.textContent = "🎉 太棒了！答對了！此題將在 1 秒內從錯題簿自動消除！";
+
+              Confetti.start();
+              setTimeout(() => {
+                Confetti.stop();
+                MistakeBook.remove(num1, num2, type);
+                this.renderMistakesList();
+              }, 1200);
+
+            } else {
+              SoundFX.playWrong();
+              btn.className = "retry-option-btn bg-rose-500 text-slate-950 border border-rose-300 p-2.5 rounded-xl text-sm font-bold transition shake";
+              
+              // Highlight correct answer
+              siblingButtons.forEach(b => {
+                const bVal = parseInt(b.getAttribute('data-val'));
+                if (bVal === answer) {
+                  b.className = "retry-option-btn bg-emerald-950/60 text-emerald-400 border border-emerald-500 p-2.5 rounded-xl text-sm font-bold transition";
+                }
+              });
+
+              placeholder.classList.remove('hidden');
+              placeholder.className = "retry-feedback-placeholder text-center text-xs font-black text-rose-400 mt-2";
+              placeholder.textContent = "❌ 答錯了！記得看圖像算草提示哦，可以手動剔除！";
+            }
+          });
+        });
+      }
+    };
+
+    // Auto load on ready
+    window.onload = function() {
+      Game.init();
+    };
+  </script>
+</body>
+</html>
